@@ -1,57 +1,514 @@
+
 <!doctype html>
 <html lang="tr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ücretsiz Kripto Tarama Botu</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kripto Tarama Botu V2</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#131b2e;--panel2:#19243a;--line:#263550;--muted:#9aabc4;--text:#edf3ff;--green:#35d49a;--red:#ff687d;--yellow:#f5c45e;--blue:#79a9ff}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#0b1020,#101a2c);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}main{max-width:1400px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap}.brand h1{font-size:25px;margin:0}.brand p{margin:5px 0;color:var(--muted)}.actions{display:flex;gap:9px;flex-wrap:wrap}button,select,input{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px 13px;border-radius:10px;font:inherit}button{cursor:pointer}button.primary{background:#235caa;border-color:#367bd5}button:disabled{opacity:.5;cursor:wait}.status{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:12px;margin-top:15px}.dot{width:8px;height:8px;border-radius:50%;background:var(--green)}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}.card,.panel{background:rgba(19,27,46,.94);border:1px solid var(--line);border-radius:15px;padding:16px}.card label{color:var(--muted);font-size:12px}.card strong{display:block;font-size:23px;margin-top:5px}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.toolbar .spacer{flex:1}.panel{padding:0;overflow:hidden}.panelhead{padding:16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.panelhead h2{font-size:16px;margin:0}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:900px}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid #202d43;white-space:nowrap}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;background:#111a2c;position:sticky;top:0}tbody tr:hover{background:#17243a}.sym{font-weight:700}.muted{color:var(--muted)}.pill{display:inline-block;border-radius:99px;padding:4px 9px;font-size:11px;font-weight:700}.long{background:#123e35;color:var(--green)}.short{background:#481f2b;color:var(--red)}.wait{background:#40351c;color:var(--yellow)}.neutral{background:#24324a;color:#b9c8df}.small{font-size:12px}.detail{display:none;margin-top:14px}.detail.show{display:block}.detailgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.detailbox{background:var(--panel2);border:1px solid var(--line);padding:13px;border-radius:12px}.detailbox b{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.detailbox strong{font-size:18px}.notes{color:var(--muted);font-size:12px;padding:15px 17px}.log{max-height:150px;overflow:auto;color:var(--muted);font-size:12px;padding:12px 16px}.footer{color:var(--muted);font-size:12px;margin:16px 2px}.good{color:var(--green)}.bad{color:var(--red)}
-@media(max-width:800px){main{padding:14px}.cards{grid-template-columns:repeat(2,1fr)}.detailgrid{grid-template-columns:repeat(2,1fr)}.brand h1{font-size:21px}}
-@media(max-width:480px){.detailgrid{grid-template-columns:1fr}.card strong{font-size:19px}}
+:root{color-scheme:dark;--bg:#0b1020;--p:#131b2e;--p2:#19243a;--line:#263550;--muted:#9aabc4;--txt:#edf3ff;--g:#35d49a;--r:#ff687d;--y:#f5c45e;--b:#79a9ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px system-ui}
+main{max-width:1200px;margin:auto;padding:16px}
+.top,.actions,.toolbar,.status{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.top{justify-content:space-between}
+h1{font-size:23px;margin:0}
+p{color:var(--muted)}
+button,select{background:var(--p2);color:var(--txt);border:1px solid var(--line);padding:10px;border-radius:9px;font:inherit}
+button.primary{background:#235caa}
+.status{color:var(--muted);margin:14px 0}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--y)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0}
+.card,.panel{background:var(--p);border:1px solid var(--line);border-radius:13px;padding:14px}
+.card small{color:var(--muted)}
+.card b{display:block;font-size:21px;margin-top:4px}
+.g{color:var(--g)}.r{color:var(--r)}
+.toolbar{margin:12px 0}
+.spacer{flex:1}
+.panel{padding:0;overflow:hidden;margin-top:12px}
+.ph{padding:14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:850px}
+td,th{text-align:left;padding:11px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:11px;color:var(--muted)}
+.tag{padding:4px 8px;border-radius:20px;font-weight:bold}
+.long{background:#123e35;color:var(--g)}
+.short{background:#481f2b;color:var(--r)}
+.wait{background:#40351c;color:var(--y)}
+.detail{display:none}
+.detail.show{display:block}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:12px}
+.box{background:var(--p2);border:1px solid var(--line);padding:11px;border-radius:9px}
+.box small{display:block;color:var(--muted)}
+.chart{margin:12px;padding:8px;background:#0c1425;border:1px solid var(--line);border-radius:10px}
+.chart svg{width:100%;height:auto}
+.log{padding:12px;color:var(--muted);max-height:120px;overflow:auto;font-size:12px}
+.foot{font-size:12px;color:var(--muted);line-height:1.6}
+@media(max-width:700px){.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
-<body><main>
-<header class="top"><div class="brand"><h1>◈ Kripto Tarama Botu</h1><p>4H piyasa yapısı · 1H CHoCH/BOS · 15M kırılım ve retest</p></div><div class="actions"><button id="scanBtn" class="primary">⟳ Şimdi tara</button><button id="autoBtn">Otomatik tarama: Kapalı</button></div></header>
-<div class="status"><span class="dot" id="dot"></span><span id="status">Bağlantı bekleniyor</span><span>· Binance genel piyasa verileri · API anahtarı gerekmez</span></div>
-<section class="cards"><div class="card"><label>Taranan parite</label><strong id="scanned">—</strong></div><div class="card"><label>LONG adayı</label><strong class="good" id="longs">—</strong></div><div class="card"><label>SHORT adayı</label><strong class="bad" id="shorts">—</strong></div><div class="card"><label>Son tarama</label><strong id="last" style="font-size:16px">—</strong></div></section>
-<div class="toolbar"><label class="small muted">Hacim sıralaması</label><select id="universe"><option value="30">İlk 30 USDT paritesi</option><option value="50" selected>İlk 50 USDT paritesi</option><option value="100">İlk 100 USDT paritesi</option></select><label class="small muted">Sinyal filtresi</label><select id="filter"><option value="ALL">Tüm sonuçlar</option><option value="LONG">LONG adayları</option><option value="SHORT">SHORT adayları</option></select><span class="spacer"></span><span class="small muted">Tarama aralığı: 60 sn</span></div>
-<section class="panel"><div class="panelhead"><h2>Tarama sonuçları</h2><span class="small muted" id="countLabel">Henüz veri yok</span></div><div class="tablewrap"><table><thead><tr><th>Parite</th><th>Son fiyat</th><th>4H trend</th><th>1H yapı</th><th>15M fiyat teyidi</th><th>Senaryo</th><th>Koşul puanı</th><th>İncele</th></tr></thead><tbody id="rows"><tr><td colspan="9" class="muted">Taramayı başlatın.</td></tr></tbody></table></div><div class="notes">Puan, fiyat aksiyonu koşullarının eşleşmesini gösterir; kazanma olasılığı değildir. UT Bot ve QQE kullanılmaz. Sinyaller yalnızca kapanmış mumlarla hesaplanır.</div></section>
-<section class="panel detail" id="detail"><div class="panelhead"><h2 id="detailTitle">Parite analizi</h2><button id="closeDetail">Kapat</button></div><div style="padding:16px"><div class="detailgrid" id="detailGrid"></div><p id="detailText" class="small muted"></p></div></section>
-<section class="panel" style="margin-top:14px"><div class="panelhead"><h2>Tarama günlüğü</h2><span class="small muted">Son işlemler</span></div><div class="log" id="log">Bot hazır.</div></section>
-<p class="footer">Fiyat aksiyonu tarayıcısı: EMA, UT Bot ve QQE sinyal üretiminde kullanılmaz. Otomatik emir göndermez. Kripto işlemleri yüksek risklidir. Bu sayfa açıkken tarama yapar; kapatıldığında durur. Binance erişimi tarayıcı/ağ koşullarına bağlıdır.</p>
+<body>
+<main>
+
+<div class="top">
+<div>
+<h1>◈ Kripto Tarama Botu V2</h1>
+<p>4H trend · 1H piyasa yapısı · 15M giriş teyidi</p>
+</div>
+<div class="actions">
+<button class="primary" id="scan">⟳ Şimdi tara</button>
+<button id="auto">Otomatik tarama: Kapalı</button>
+<button id="voice">🔇 Sesli alarm: Kapalı</button>
+<button id="notify">🔔 Bildirim: Kapalı</button>
+</div>
+</div>
+
+<div class="status">
+<i class="dot" id="dot"></i>
+<span id="status">Bağlantı bekleniyor</span>
+</div>
+
+<div class="cards">
+<div class="card"><small>Taranan parite</small><b id="n">—</b></div>
+<div class="card"><small>LONG adayı</small><b class="g" id="l">—</b></div>
+<div class="card"><small>SHORT adayı</small><b class="r" id="s">—</b></div>
+<div class="card"><small>Son tarama</small><b id="time">—</b></div>
+</div>
+
+<div class="toolbar">
+<label>Hacim
+<select id="limit">
+<option>20</option>
+<option selected>50</option>
+<option>100</option>
+</select>
+</label>
+<label>Filtre
+<select id="filter">
+<option value="ALL">Tümü</option>
+<option>LONG</option>
+<option>SHORT</option>
+</select>
+</label>
+<span class="spacer"></span>
+<span>60 saniyede bir</span>
+</div>
+
+<section class="panel">
+<div class="ph">
+<b>Tarama sonuçları</b>
+<span id="count">—</span>
+</div>
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>Parite</th>
+<th>Fiyat</th>
+<th>4H trend</th>
+<th>1H yapı</th>
+<th>15M teyit</th>
+<th>Senaryo</th>
+<th>Puan</th>
+<th>Detay</th>
+</tr>
+</thead>
+<tbody id="rows">
+<tr><td colspan="8">Tarama başlatılıyor…</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="panel detail" id="detail">
+<div class="ph">
+<b id="dt">İşlem detayı</b>
+<button id="close">Kapat</button>
+</div>
+<div id="banner" style="padding:12px"></div>
+<div class="chart" id="chart"></div>
+<div class="grid" id="grid"></div>
+<p id="explain" style="padding:0 12px"></p>
+</section>
+
+<section class="panel">
+<div class="ph"><b>Tarama günlüğü</b></div>
+<div class="log" id="log">Bot hazır.</div>
+</section>
+
+<p class="foot">
+Entry/stop/hedefler teknik senaryo seviyeleridir; emir gönderilmez.
+UT Bot, QQE ve EMA kullanılmaz. Sayfa açıkken tarama yapar.
+iOS Safari arka plana alındığında tarama ve ses kısıtlanabilir;
+gerçek arka plan bildirimi için sunucu ve push altyapısı gerekir.
+</p>
 </main>
+
 <script>
-const API_BASES=['https://data-api.binance.vision','https://api.binance.com','https://api1.binance.com','https://api2.binance.com'];let activeAPI=0,busy=false,auto=false,timer=null,results=[];const $=id=>document.getElementById(id);
-function log(s){const el=$('log');el.textContent=new Date().toLocaleTimeString('tr-TR')+' · '+s+'\n'+el.textContent;}
-function fmt(x){if(!Number.isFinite(x))return '—';return x>=1000?x.toLocaleString('en-US',{maximumFractionDigits:2}):x>=1?x.toLocaleString('en-US',{maximumFractionDigits:4}):x.toPrecision(5)}
-async function get(path){let lastError;for(let step=0;step<API_BASES.length;step++){const idx=(activeAPI+step)%API_BASES.length;try{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12000);const r=await fetch(API_BASES[idx]+path,{signal:controller.signal,mode:'cors',cache:'no-store'});clearTimeout(timeout);if(!r.ok)throw new Error('HTTP '+r.status+' ('+API_BASES[idx]+')');const data=await r.json();activeAPI=idx;return data}catch(e){lastError=e}}throw new Error('Binance sunucularına erişilemedi. Son hata: '+(lastError?.message||'bilinmeyen hata')+'. Dosya önizlemesi yerine Safari/Chrome ile açmayı deneyin; VPN/ağ engeli veya CORS sorunu olabilir.')}
-function ema(a,p){let k=2/(p+1),v=a[0],o=[v];for(let i=1;i<a.length;i++){v=a[i]*k+v*(1-k);o.push(v)}return o}
-function rsi(a,p=14){let out=Array(a.length).fill(50),g=0,l=0;for(let i=1;i<a.length;i++){let d=a[i]-a[i-1];if(i<=p){g+=Math.max(d,0);l+=Math.max(-d,0);if(i===p){g/=p;l/=p;out[i]=l===0?100:100-100/(1+g/l)}}else{g=(g*(p-1)+Math.max(d,0))/p;l=(l*(p-1)+Math.max(-d,0))/p;out[i]=l===0?100:100-100/(1+g/l)}}for(let i=1;i<p;i++)out[i]=out[p]||50;return out}
-function atr(h,l,c,p=7){let tr=[];for(let i=0;i<c.length;i++)tr.push(i===0?h[i]-l[i]:Math.max(h[i]-l[i],Math.abs(h[i]-c[i-1]),Math.abs(l[i]-c[i-1])));return ema(tr,p)}
-function trend4(k){let c=k.map(x=>+x[4]),h=k.map(x=>+x[2]),l=k.map(x=>+x[3]);let hi=[],lo=[];for(let i=2;i<h.length-2;i++){if(h[i]>h[i-1]&&h[i]>h[i-2]&&h[i]>=h[i+1]&&h[i]>=h[i+2])hi.push(h[i]);if(l[i]<l[i-1]&&l[i]<l[i-2]&&l[i]<=l[i+1]&&l[i]<=l[i+2])lo.push(l[i])}let side='SIDEWAYS';if(hi.length>=2&&lo.length>=2){let hh=hi.at(-1)>hi.at(-2),hl=lo.at(-1)>lo.at(-2),lh=hi.at(-1)<hi.at(-2),ll=lo.at(-1)<lo.at(-2);if(hh&&hl)side='BULLISH';else if(lh&&ll)side='BEARISH'}return {side,price:c.at(-1),lastHigh:hi.at(-1),lastLow:lo.at(-1)}}
-function structure1(k){let c=k.map(x=>+x[4]),h=k.map(x=>+x[2]),l=k.map(x=>+x[3]);let hi=[],lo=[];for(let i=2;i<h.length-2;i++){if(h[i]>h[i-1]&&h[i]>h[i-2]&&h[i]>=h[i+1]&&h[i]>=h[i+2])hi.push({i,v:h[i]});if(l[i]<l[i-1]&&l[i]<l[i-2]&&l[i]<=l[i+1]&&l[i]<=l[i+2])lo.push({i,v:l[i]})}let lastH=hi.at(-1),prevH=hi.at(-2),lastL=lo.at(-1),prevL=lo.at(-2),i=c.length-1;let side='RANGE',tag='Belirsiz';if(lastH&&prevH&&lastL&&prevL){if(lastH.v>prevH.v&&lastL.v>prevL.v){side='BULLISH';tag=c[i]>lastH.v?'BOS ↑':'HH / HL'}else if(lastH.v<prevH.v&&lastL.v<prevL.v){side='BEARISH';tag=c[i]<lastL.v?'BOS ↓':'LH / LL'}else if(lastH&&c[i]>lastH.v){side='BULLISH';tag='CHoCH / kırılım ↑'}else if(lastL&&c[i]<lastL.v){side='BEARISH';tag='CHoCH / kırılım ↓'}}return {side,tag,resistance:lastH?.v,support:lastL?.v}}
-function entry15(k){
-  const c=k.map(x=>+x[4]),h=k.map(x=>+x[2]),l=k.map(x=>+x[3]),v=k.map(x=>+x[5]);
-  const n=c.length,i=n-1,window=24;
-  const priorHigh=Math.max(...h.slice(n-window-1,n-1)),priorLow=Math.min(...l.slice(n-window-1,n-1));
-  const avgVol=v.slice(n-21,n-1).reduce((a,b)=>a+b,0)/20;
-  const volOk=v[i]>=avgVol;
-  const bullish=c[i]>+k[i][1]&&c[i]>c[i-1],bearish=c[i]<+k[i][1]&&c[i]<c[i-1];
-  const breakoutUp=c[i]>priorHigh,breakoutDown=c[i]<priorLow;
-  const nearHigh=l[i]<=priorHigh*1.003&&c[i]>priorHigh;
-  const nearLow=h[i]>=priorLow*.997&&c[i]<priorLow;
-  let side='NEUTRAL',tag='Onay yok';
-  if((breakoutUp||nearHigh)&&bullish&&volOk){side='LONG';tag=breakoutUp?'Direnç kırılımı + hacim':'Retest + bullish mum + hacim'}
-  else if((breakoutDown||nearLow)&&bearish&&volOk){side='SHORT';tag=breakoutDown?'Destek kırılımı + hacim':'Retest + bearish mum + hacim'}
-  else if(breakoutUp||breakoutDown){tag='Kırılım var, teyit eksik'}
-  return {side,tag,priorHigh,priorLow,volumeOk:volOk,avgVolume:avgVol,lastVolume:v[i],high:h[i],low:l[i],close:c[i]};
+const bases=[
+'https://data-api.binance.vision',
+'https://api.binance.com',
+'https://api1.binance.com'
+];
+
+let bi=0,busy=false,auto=false,timer=null;
+let voice=false,notifs=false,items=[],seen=new Set();
+
+const $=x=>document.getElementById(x);
+
+function log(t){
+$('log').textContent=
+new Date().toLocaleTimeString('tr-TR')+' · '+t+'\n'+$('log').textContent;
 }
-async function mapLimit(items,limit,fn){let out=new Array(items.length),n=0;await Promise.all(Array.from({length:limit},async()=>{while(true){let i=n++;if(i>=items.length)return;try{out[i]=await fn(items[i])}catch(e){out[i]={error:e.message,symbol:items[i].symbol}}}}));return out}
-async function scanOne(t){let s=t.symbol;let [a,b,c]=await Promise.all([get(`/api/v3/klines?symbol=${s}&interval=4h&limit=120`),get(`/api/v3/klines?symbol=${s}&interval=1h&limit=140`),get(`/api/v3/klines?symbol=${s}&interval=15m&limit=120`)]);let tr=trend4(a.slice(0,-1)),st=structure1(b.slice(0,-1)),en=entry15(c.slice(0,-1));let score=0;if(tr.side==='BULLISH'&&st.side==='BULLISH')score++;if(tr.side==='BEARISH'&&st.side==='BEARISH')score++;if(st.side===en.side&&en.side!=='NEUTRAL')score++;if(en.volumeOk)score++;let scenario=score>=3&&tr.side==='BULLISH'&&st.side==='BULLISH'&&en.side==='LONG'?'LONG':score>=3&&tr.side==='BEARISH'&&st.side==='BEARISH'&&en.side==='SHORT'?'SHORT':'BEKLE';return {symbol:s,price:+t.lastPrice,quoteVolume:+t.quoteVolume,trend:tr,structure:st,entry:en,score,scenario}}
-function pill(v){return `<span class="pill ${v==='LONG'||v==='BULLISH'?'long':v==='SHORT'||v==='BEARISH'?'short':v==='BEKLE'||v==='SIDEWAYS'?'wait':'neutral'}">${v}</span>`}
-function render(){let f=$('filter').value,arr=results.filter(x=>!x.error&&(f==='ALL'||x.scenario===f));arr.sort((a,b)=>b.score-a.score||b.quoteVolume-a.quoteVolume);$('rows').innerHTML=arr.map(x=>`<tr><td class="sym">${x.symbol.replace('USDT','')}<span class="muted">/USDT</span></td><td>${fmt(x.price)}</td><td>${pill(x.trend.side)}</td><td>${x.structure.tag}</td><td>${x.entry.tag}</td><td>${pill(x.scenario)}</td><td>${x.score}/4</td><td><button onclick="showDetail('${x.symbol}')">Detay</button></td></tr>`).join('')||'<tr><td colspan="8" class="muted">Bu filtrede sonuç yok.</td></tr>';$('countLabel').textContent=arr.length+' sonuç';$('scanned').textContent=results.filter(x=>!x.error).length;$('longs').textContent=results.filter(x=>x.scenario==='LONG').length;$('shorts').textContent=results.filter(x=>x.scenario==='SHORT').length}
-window.showDetail=s=>{let x=results.find(z=>z.symbol===s);if(!x)return;$('detailTitle').textContent=x.symbol+' · Fiyat aksiyonu analizi';let fields=[['4H trend',x.trend.side],['4H son fiyat',fmt(x.trend.price)],['1H piyasa yapısı',x.structure.tag],['1H destek',fmt(x.structure.support)],['1H direnç',fmt(x.structure.resistance)],['15M teyit',x.entry.tag],['15M önceki tepe',fmt(x.entry.priorHigh)],['15M önceki dip',fmt(x.entry.priorLow)],['Hacim teyidi',x.entry.volumeOk?'Var':'Yok'],['Son fiyat',fmt(x.price)],['Koşul puanı',x.score+'/4']];$('detailGrid').innerHTML=fields.map(([a,b])=>`<div class="detailbox"><b>${a}</b><strong>${b}</strong></div>`).join('');$('detailText').textContent=x.scenario==='BEKLE'?'İşlem koşulları aynı yönde birleşmedi. Kırılım, retest ve hacim teyidi bekle.':`4H trend, 1H piyasa yapısı ve 15M fiyat teyidi ${x.scenario} yönünde eşleşiyor. Bu bir izleme adayıdır; girişten önce destek/direnç, stop mesafesi ve risk/getiri ayrıca kontrol edilmelidir.`;$('detail').classList.add('show');$('detail').scrollIntoView({behavior:'smooth',block:'start'})};
-async function scan(){if(busy)return;busy=true;$('scanBtn').disabled=true;$('dot').style.background='var(--yellow)';$('status').textContent='Piyasa verileri alınıyor…';try{let [tickers,info]=await Promise.all([get('/api/v3/ticker/24hr'),get('/api/v3/exchangeInfo')]);let valid=new Set(info.symbols.filter(x=>x.status==='TRADING'&&x.quoteAsset==='USDT'&&x.isSpotTradingAllowed).map(x=>x.symbol));let n=+$('universe').value;let universe=tickers.filter(x=>valid.has(x.symbol)&&!x.symbol.endsWith('UPUSDT')&&!x.symbol.endsWith('DOWNUSDT')&&+x.quoteVolume>1000000).sort((a,b)=>+b.quoteVolume-+a.quoteVolume).slice(0,n);$('status').textContent=universe.length+' parite taranıyor…';let out=await mapLimit(universe,5,scanOne);results=out.filter(Boolean);render();$('last').textContent=new Date().toLocaleTimeString('tr-TR');$('dot').style.background='var(--green)';$('status').textContent='Tarama tamamlandı · '+results.filter(x=>!x.error).length+' başarılı · '+API_BASES[activeAPI];log('Tarama tamamlandı: '+results.filter(x=>!x.error).length+' parite.');let errs=results.filter(x=>x.error).length;if(errs)log(errs+' paritede veri alınamadı.');}catch(e){$('status').textContent='Hata: '+e.message;$('dot').style.background='var(--red)';log('HATA: '+e.message)}finally{busy=false;$('scanBtn').disabled=false}}
-$('scanBtn').onclick=scan;$('filter').onchange=render;$('universe').onchange=()=>{if(auto)scan()};$('closeDetail').onclick=()=>$('detail').classList.remove('show');$('autoBtn').onclick=()=>{auto=!auto;$('autoBtn').textContent='Otomatik tarama: '+(auto?'Açık':'Kapalı');if(auto){scan();timer=setInterval(scan,60000);log('60 saniyelik otomatik tarama açıldı.')}else{clearInterval(timer);log('Otomatik tarama kapatıldı.')}};
+
+function fmt(x){
+return !Number.isFinite(x)?'—':
+x>=1000?x.toLocaleString('en-US',{maximumFractionDigits:2}):
+x>=1?x.toFixed(4):x.toPrecision(5);
+}
+
+async function get(path){
+let err;
+for(let j=0;j<bases.length;j++){
+try{
+let r=await fetch(bases[(bi+j)%bases.length]+path,{cache:'no-store'});
+if(!r.ok)throw Error(r.status);
+let d=await r.json();
+bi=(bi+j)%bases.length;
+return d;
+}catch(e){err=e}
+}
+throw Error('Binance bağlantı hatası: '+err);
+}
+
+function swings(k){
+let h=k.map(x=>+x[2]),l=k.map(x=>+x[3]),H=[],L=[];
+for(let i=2;i<h.length-2;i++){
+if(h[i]>h[i-1]&&h[i]>h[i-2]&&h[i]>=h[i+1]&&h[i]>=h[i+2])H.push(h[i]);
+if(l[i]<l[i-1]&&l[i]<l[i-2]&&l[i]<=l[i+1]&&l[i]<=l[i+2])L.push(l[i]);
+}
+return{H,L};
+}
+
+function trend(k){
+let p=swings(k.slice(0,-1));
+if(p.H.length<2||p.L.length<2)return'YATAY';
+if(p.H.at(-1)>p.H.at(-2)&&p.L.at(-1)>p.L.at(-2))return'YÜKSELİŞ';
+if(p.H.at(-1)<p.H.at(-2)&&p.L.at(-1)<p.L.at(-2))return'DÜŞÜŞ';
+return'YATAY';
+}
+
+function structure(k){
+let q=k.slice(0,-1),p=swings(q);
+let c=+q.at(-1)[4],h=p.H.at(-1),l=p.L.at(-1);
+if(h&&c>h)return{dir:'LONG',label:'BOS yukarı'};
+if(l&&c<l)return{dir:'SHORT',label:'BOS aşağı'};
+if(p.H.length>1&&p.L.length>1){
+let u=p.H.at(-1)>p.H.at(-2)&&p.L.at(-1)>p.L.at(-2);
+let d=p.H.at(-1)<p.H.at(-2)&&p.L.at(-1)<p.L.at(-2);
+return{
+dir:u?'LONG':d?'SHORT':'WAIT',
+label:u?'HH / HL':d?'LH / LL':'Karışık yapı'
+};
+}
+return{dir:'WAIT',label:'Belirsiz'};
+}
+
+function atr(k){
+let a=[];
+for(let i=1;i<k.length;i++){
+let h=+k[i][2],l=+k[i][3],p=+k[i-1][4];
+a.push(Math.max(h-l,Math.abs(h-p),Math.abs(l-p)));
+}
+a=a.slice(-14);
+return a.reduce((x,y)=>x+y,0)/Math.max(1,a.length);
+}
+
+function entry(k){
+let q=k.slice(0,-1),n=q.length,z=q[n-1];
+let c=+z[4],o=+z[1],v=+z[5];
+let hi=Math.max(...q.slice(-25,-1).map(x=>+x[2]));
+let lo=Math.min(...q.slice(-25,-1).map(x=>+x[3]));
+let avg=q.slice(-21,-1).reduce((a,x)=>a+(+x[5]),0)/20;
+let vol=v>avg;
+let up=c>hi&&c>o&&vol;
+let dn=c<lo&&c<o&&vol;
+return{
+dir:up?'LONG':dn?'SHORT':'WAIT',
+label:up?'Kırılım + hacim':dn?'Aşağı kırılım + hacim':'Onay yok',
+vol
+};
+}
+
+async function one(t){
+let s=t.symbol;
+let [a,b,c]=await Promise.all(
+['4h','1h','15m'].map(tf=>
+get('/api/v3/klines?symbol='+s+'&interval='+tf+'&limit=100')
+)
+);
+
+let tr=trend(a);
+let st=structure(b);
+let en=entry(c);
+
+let side=
+tr==='YÜKSELİŞ'&&st.dir==='LONG'&&en.dir==='LONG'?'LONG':
+tr==='DÜŞÜŞ'&&st.dir==='SHORT'&&en.dir==='SHORT'?'SHORT':'BEKLE';
+
+let q=c.slice(0,-1);
+let last=q.at(-1);
+let ep=+last[4];
+let av=atr(q);
+let lv=null;
+
+if(side==='LONG'){
+let sl=Math.min(...q.slice(-12).map(x=>+x[3]),ep-av*1.2);
+let r=ep-sl;
+if(r>0)lv={entry:ep,stop:sl,tp1:ep+r,tp2:ep+2*r,tp3:ep+3*r};
+}
+
+if(side==='SHORT'){
+let sl=Math.max(...q.slice(-12).map(x=>+x[2]),ep+av*1.2);
+let r=sl-ep;
+if(r>0)lv={entry:ep,stop:sl,tp1:ep-r,tp2:ep-2*r,tp3:ep-3*r};
+}
+
+return{
+symbol:s,
+price:+t.lastPrice,
+vol:+t.quoteVolume,
+tr,st,en,side,
+score:(tr!=='YATAY'?1:0)+(st.dir!=='WAIT'?1:0)+(en.dir!=='WAIT'?1:0)+(en.vol?1:0),
+lv,
+candles:q.slice(-60),
+candleTime:last[0]
+};
+}
+
+async function scan(){
+if(busy)return;
+busy=true;
+$('scan').disabled=true;
+$('status').textContent='Binance verileri taranıyor…';
+
+try{
+let [tick,info]=await Promise.all([
+get('/api/v3/ticker/24hr'),
+get('/api/v3/exchangeInfo')
+]);
+
+let valid=new Set(
+info.symbols.filter(x=>
+x.status==='TRADING'&&
+x.quoteAsset==='USDT'&&
+x.isSpotTradingAllowed
+).map(x=>x.symbol)
+);
+
+let list=tick.filter(x=>
+valid.has(x.symbol)&&+x.quoteVolume>1e6
+).sort((a,b)=>+b.quoteVolume-+a.quoteVolume)
+.slice(0,+$('limit').value);
+
+let out=[];
+for(let i=0;i<list.length;i+=4){
+out.push(...await Promise.all(
+list.slice(i,i+4).map(async t=>{
+try{return await one(t)}catch(e){return null}
+})
+));
+}
+
+items=out.filter(Boolean);
+render();
+
+$('n').textContent=items.length;
+$('l').textContent=items.filter(x=>x.side==='LONG').length;
+$('s').textContent=items.filter(x=>x.side==='SHORT').length;
+$('time').textContent=new Date().toLocaleTimeString('tr-TR');
+$('status').textContent='Tarama tamamlandı · '+items.length+' parite · '+bases[bi];
+$('dot').style.background='var(--g)';
+log('Tarama tamamlandı: '+items.length+' parite');
+announce();
+
+}catch(e){
+$('status').textContent=e.message;
+$('dot').style.background='var(--r)';
+log(e.message);
+}finally{
+busy=false;
+$('scan').disabled=false;
+}
+}
+
+function render(){
+let f=$('filter').value;
+let a=items.filter(x=>f==='ALL'||x.side===f)
+.sort((x,y)=>y.score-x.score||y.vol-x.vol);
+
+$('rows').innerHTML=a.map(x=>
+'<tr>'+
+'<td><b>'+x.symbol+'</b></td>'+
+'<td>'+fmt(x.price)+'</td>'+
+'<td>'+x.tr+'</td>'+
+'<td>'+x.st.label+'</td>'+
+'<td>'+x.en.label+'</td>'+
+'<td><span class="tag '+(x.side==='LONG'?'long':x.side==='SHORT'?'short':'wait')+'">'+x.side+'</span></td>'+
+'<td>'+x.score+'/4</td>'+
+'<td><button onclick="showDetail(\''+x.symbol+'\')">Detay</button></td>'+
+'</tr>'
+).join('')||'<tr><td colspan="8">Sonuç yok</td></tr>';
+
+$('count').textContent=a.length+' sonuç';
+}
+
+function drawChart(k,lv){
+let W=940,H=360,L=75,R=10,T=15,B=20;
+let v=k.flatMap(z=>[+z[2],+z[3]]);
+if(lv)v.push(lv.entry,lv.stop,lv.tp1,lv.tp2,lv.tp3);
+let mn=Math.min(...v),mx=Math.max(...v),pad=(mx-mn)*.08||1;
+mn-=pad;mx+=pad;
+let y=p=>T+(mx-p)/(mx-mn)*(H-T-B);
+let slot=(W-L-R)/k.length,s=[];
+
+for(let j=0;j<5;j++){
+let yy=T+j*(H-T-B)/4;
+s.push('<line x1="'+L+'" y1="'+yy+'" x2="'+(W-R)+'" y2="'+yy+'" stroke="#263550" stroke-dasharray="3 5"/>'+
+'<text x="2" y="'+(yy+4)+'" fill="#9aabc4" font-size="12">'+fmt(mx-j*(mx-mn)/4)+'</text>');
+}
+
+k.forEach((z,i)=>{
+let o=+z[1],h=+z[2],l=+z[3],c=+z[4];
+let x=L+i*slot+slot*.2,w=slot*.6;
+let col=c>=o?'#35d49a':'#ff687d';
+s.push(
+'<line x1="'+(x+w/2)+'" y1="'+y(h)+'" x2="'+(x+w/2)+'" y2="'+y(l)+'" stroke="'+col+'" stroke-width="2"/>'+
+'<rect x="'+x+'" y="'+Math.min(y(o),y(c))+'" width="'+w+'" height="'+Math.max(2,Math.abs(y(o)-y(c)))+'" fill="'+col+'"/>'
+);
+});
+
+if(lv){
+[['ENTRY',lv.entry,'#79a9ff'],
+['STOP LOSS',lv.stop,'#ff687d'],
+['TP1',lv.tp1,'#35d49a'],
+['TP2',lv.tp2,'#35d49a'],
+['TP3',lv.tp3,'#35d49a']].forEach(([n,p,col])=>{
+let yy=y(p);
+s.push(
+'<line x1="'+L+'" y1="'+yy+'" x2="'+(W-R)+'" y2="'+yy+'" stroke="'+col+'" stroke-width="2" stroke-dasharray="7 5"/>'+
+'<text x="'+(W-R-3)+'" y="'+(yy-4)+'" text-anchor="end" fill="'+col+'" font-size="12">'+n+' '+fmt(p)+'</text>'
+);
+});
+}
+
+return '<svg viewBox="0 0 '+W+' '+H+'">'+s.join('')+'</svg>';
+}
+
+window.showDetail=s=>{
+let x=items.find(z=>z.symbol===s);
+$('dt').textContent=x.symbol+' · '+x.side;
+
+$('banner').innerHTML=x.lv?
+'<b class="'+(x.side==='LONG'?'g':'r')+'">'+x.side+' senaryosu</b>'+
+'<p>Entry/stop/hedef seviyeleri son kapanmış 15M mum, ATR ve son salınıma göre hesaplandı.</p>':
+'<b>BEKLE · Henüz işlem planı yok</b>'+
+'<p>4H, 1H ve 15M yönleri aynı yönde birleşmedi.</p>';
+
+$('chart').innerHTML=drawChart(x.candles,x.lv);
+
+let f=[
+['4H trend',x.tr],
+['1H yapı',x.st.label],
+['15M teyit',x.en.label],
+['Hacim',x.en.vol?'Onay':'Onay yok'],
+['Puan',x.score+'/4']
+];
+
+if(x.lv)f.push(
+['ENTRY',fmt(x.lv.entry)],
+['STOP LOSS',fmt(x.lv.stop)],
+['TP1',fmt(x.lv.tp1)],
+['TP2',fmt(x.lv.tp2)],
+['TP3',fmt(x.lv.tp3)],
+['Risk/Getiri','1:1 · 1:2 · 1:3']
+);
+
+$('grid').innerHTML=f.map(z=>
+'<div class="box"><small>'+z[0]+'</small><b>'+z[1]+'</b></div>'
+).join('');
+
+$('explain').textContent=
+'Teknik senaryo seviyeleri komisyon, spread ve pozisyon büyüklüğünü içermez. Otomatik emir gönderilmez.';
+
+$('detail').classList.add('show');
+$('detail').scrollIntoView({behavior:'smooth'});
+};
+
+function announce(){
+for(let x of items){
+if(!['LONG','SHORT'].includes(x.side))continue;
+
+let key=x.symbol+':'+x.side+':'+x.candleTime;
+if(seen.has(key))continue;
+seen.add(key);
+
+let msg=x.symbol+' için '+x.side+' sinyali bulundu.';
+log('YENİ SİNYAL: '+msg);
+
+if(voice&&window.speechSynthesis){
+let u=new SpeechSynthesisUtterance(msg);
+u.lang='tr-TR';
+u.rate=.9;
+speechSynthesis.speak(u);
+}
+
+if(notifs&&'Notification'in window&&Notification.permission==='granted'){
+new Notification('Kripto Tarama · '+x.side,{
+body:msg,tag:key
+});
+}
+}
+}
+
+$('scan').onclick=scan;
+$('filter').onchange=render;
+$('close').onclick=()=>$('detail').classList.remove('show');
+
+$('auto').onclick=()=>{
+auto=!auto;
+$('auto').textContent='Otomatik tarama: '+(auto?'Açık':'Kapalı');
+if(auto){
 scan();
-</script></body></html>
+timer=setInterval(scan,60000);
+}else clearInterval(timer);
+};
+
+$('voice').onclick=()=>{
+voice=!voice;
+$('voice').textContent=voice?'🔊 Sesli alarm: Açık':'🔇 Sesli alarm: Kapalı';
+if(voice&&window.speechSynthesis){
+let u=new SpeechSynthesisUtterance('Sesli alarm açık');
+u.lang='tr-TR';
+speechSynthesis.speak(u);
+}
+};
+
+$('notify').onclick=async()=>{
+if(!('Notification'in window)){
+log('Bu tarayıcı bildirim desteklemiyor');
+return;
+}
+if(Notification.permission==='granted')notifs=!notifs;
+else if(Notification.permission!=='denied')
+notifs=(await Notification.requestPermission())==='granted';
+else log('Bildirim izni tarayıcı ayarlarından engellenmiş');
+
+$('notify').textContent=notifs?'🔔 Bildirim: Açık':'🔕 Bildirim: Kapalı';
+};
+
+scan();
+</script>
+</body>
+</html>
